@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SLIDE MASTER AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0b1730,#233b68);color:#fff;min-height:100vh;padding:24px}
+.wrap{max-width:760px;margin:24px auto}.card{background:#fff;color:#17243b;border-radius:22px;padding:26px;box-shadow:0 18px 50px #0004}
+h1{margin:0 0 8px;font-size:30px}.sub{color:#63718a;margin-bottom:24px}label{display:block;font-weight:700;margin:16px 0 7px}
+input,select{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:white}
+button{width:100%;border:0;border-radius:12px;background:#1769e0;color:white;font-weight:700;font-size:17px;padding:15px;margin-top:22px}
+.note{font-size:13px;color:#64748b;margin-top:14px}.status{margin-top:16px;font-weight:700;overflow-wrap:anywhere}
+</style></head><body><div class="wrap"><div class="card">
+<h1>🎓 SLIDE MASTER AI</h1><div class="sub">Barcha fanlar uchun taqdimot yaratuvchi</div>
+<form id="f">
+<label>Mavzu</label><input id="topic" required minlength="2" maxlength="250" placeholder="Masalan: Quyosh tizimi">
+<label>Slaydlar soni</label><select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+<label>Kimlar uchun?</label><select id="audience"><option>Maktab o‘quvchilari</option><option>Talabalar</option><option>O‘qituvchilar</option><option>Keng auditoriya</option></select>
+<label>Til</label><select id="language"><option>Uzbek</option><option>Russian</option><option>English</option></select>
+<label>Yaratish usuli</label><select id="mode"><option value="ai">Sun’iy intellekt</option><option value="template">Tayyor shablon</option></select>
+<label>Fayl formati</label><select id="format"><option value="pptx">PowerPoint (PPTX)</option><option value="pdf">PDF</option></select>
+<button id="go">Slayd yaratish</button></form><div class="status" id="status"></div>
+<div class="note">AI rejimi uchun serverda OPENAI_API_KEY sozlangan bo‘lishi kerak. Kalitni bu sahifaga yozmang.</div>
+</div></div>
+<script>
+const form=document.getElementById('f'), status=document.getElementById('status'), btn=document.getElementById('go');
+form.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;btn.textContent='Tayyorlanmoqda...';status.textContent='Iltimos, kuting.';
+try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+topic:document.getElementById('topic').value,count:Number(document.getElementById('count').value),
+audience:document.getElementById('audience').value,language:document.getElementById('language').value,
+mode:document.getElementById('mode').value,format:document.getElementById('format').value})});
+const d=await r.json();if(!r.ok)throw new Error(d.detail||'Server xatosi');
+status.innerHTML='Tayyor! <a style="color:#1769e0" href="'+d.download_url+'">Faylni yuklab olish</a>';
+}catch(err){status.textContent='Xatolik: '+err.message;}finally{btn.disabled=false;btn.textContent='Slayd yaratish';}});
+</script></body></html>
